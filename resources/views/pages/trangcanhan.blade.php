@@ -166,66 +166,40 @@
     </style>
 
     <script>
-        document.querySelectorAll('[data-toggle="pill"]').forEach(tab => {
-            tab.addEventListener('click', function(e) {
-                e.preventDefault();
-                const targetId = this.getAttribute('href');
-                
-                // Ẩn tất cả tab panes
-                document.querySelectorAll('.tab-pane').forEach(pane => {
-                    pane.classList.remove('show', 'active');
-                    pane.classList.add('hidden');
-                });
-                
-                // Xóa trạng thái active của tất cả các links
-                document.querySelectorAll('.tab-link').forEach(link => {
-                    link.classList.remove('active', 'border-primary', 'text-primary');
-                    link.classList.add('border-transparent', 'text-gray-600');
-                });
-                
-                // Hiển thị tab pane mục tiêu
-                const targetPane = document.querySelector(targetId);
-                if (targetPane) {
-                    targetPane.classList.remove('hidden');
-                    targetPane.classList.add('active');
-                    // Sử dụng setTimeout để tạo hiệu ứng fade
-                    setTimeout(() => {
-                        targetPane.classList.add('show');
-                    }, 10);
-                }
-                
-                // Kích hoạt link đã nhấn
-                this.classList.add('active', 'border-primary', 'text-primary');
-                this.classList.remove('border-transparent', 'text-gray-600');
-            });
+        document.addEventListener('DOMContentLoaded', function () {
+            const tabs = document.querySelectorAll('[data-toggle="pill"]');
+            const panes = document.querySelectorAll('.tab-pane');
 
             tabs.forEach(tab => {
                 tab.addEventListener('click', function(e) {
                     e.preventDefault();
                     const targetId = this.getAttribute('href');
+                    const targetPane = document.querySelector(targetId);
 
-                    // Hide all panes
+                    // Ẩn tất cả tab panes
                     panes.forEach(pane => {
-                        pane.classList.add('hidden');
                         pane.classList.remove('show', 'active');
                     });
 
-                    // Reset all tabs
+                    // Xóa trạng thái active của tất cả các tabs
                     tabs.forEach(link => {
                         link.classList.remove('active', 'border-primary', 'text-primary');
                         link.classList.add('border-transparent', 'text-gray-600');
                     });
 
-                    // Show target pane
-                    const targetPane = document.querySelector(targetId);
-                    targetPane?.classList.remove('hidden');
-                    targetPane?.classList.add('show', 'active');
+                    // Hiển thị tab pane mục tiêu
+                    if (targetPane) {
+                        targetPane.classList.add('active');
+                        setTimeout(() => {
+                            targetPane.classList.add('show');
+                        }, 10);
+                    }
 
-                    // Activate clicked tab
+                    // Kích hoạt tab vừa nhấn
                     this.classList.add('active', 'border-primary', 'text-primary');
                     this.classList.remove('border-transparent', 'text-gray-600');
                 });
             });
-        })();
+        });
     </script>
 @endsection

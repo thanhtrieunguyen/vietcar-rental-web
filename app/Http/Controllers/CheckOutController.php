@@ -9,9 +9,9 @@ class CheckOutController extends Controller
 {
     public function initPayment(Request $request)
     {
-        $vnp_TmnCode = "2GCEVUGD"; // Mã website
-        $vnp_HashSecret = "5EQIXXLIT5P2UNW2YJ07TMSDWB44PDAL"; // Chuỗi bí mật
-        $vnp_Url = "https://sandbox.vnpayment.vn/paymentv2/vpcpay.html"; // URL thanh toán
+        $vnp_TmnCode = env('VNPAY_TMN_CODE', '2GCEVUGD'); // Mã website
+        $vnp_HashSecret = env('VNPAY_HASH_SECRET', '5EQIXXLIT5P2UNW2YJ07TMSDWB44PDAL'); // Chuỗi bí mật
+        $vnp_Url = env('VNPAY_URL', 'https://sandbox.vnpayment.vn/paymentv2/vpcpay.html'); // URL thanh toán
         $vnp_Returnurl = route('vnpay.return'); // URL trả về
 
         // Thông tin đơn hàng (bạn cần cập nhật các giá trị phù hợp)
@@ -62,7 +62,7 @@ class CheckOutController extends Controller
 
     public function handlePaymentReturn(Request $request)
     {
-        $vnp_HashSecret = "5EQIXXLIT5P2UNW2YJ07TMSDWB44PDAL"; // Chuỗi bí mật
+        $vnp_HashSecret = env('VNPAY_HASH_SECRET', '5EQIXXLIT5P2UNW2YJ07TMSDWB44PDAL'); // Chuỗi bí mật
 
         $inputData = $request->all();
         $vnp_SecureHash = $inputData['vnp_SecureHash'];
