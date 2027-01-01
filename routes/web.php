@@ -29,6 +29,8 @@ use App\Http\Controllers\HelloController;
 
 
 
+Route::get('/healthz', fn () => response()->json(['status' => 'ok']));
+
 Route::get('/', [PageController::class, 'getHome'])->name('pages.trangchu');
 
 Route::get('dangnhap', [PageController::class, 'getDangNhap'])->name('pages.dangnhap')->middleware(LoginMiddleware::class);
