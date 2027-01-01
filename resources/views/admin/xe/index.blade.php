@@ -43,7 +43,7 @@
                                 <td class="px-4 py-3 border-b">{{ $startIndex + $index }}</td>
                                 <td class="px-4 py-3 border-b" style="height: 60px; width: 120px">
                                         @php
-                                            $array = json_decode($xe->hinhxe->hinhxe);
+                                            $array = json_decode($xe->hinhXe->hinhxe);
                                             $img1 = isset($array[0]) ? $array[0] : null;
                                         @endphp
                                     <div class="flex">

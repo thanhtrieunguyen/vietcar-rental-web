@@ -6,7 +6,7 @@
 
 @section('content')
         @php
-            $array = json_decode($xe->hinhxe->hinhxe);
+            $array = json_decode($xe->hinhXe->hinhxe);
             $img1 = isset($array[0]) ? $array[0] : null;
             $img2 = isset($array[1]) ? $array[1] : null;
             $img3 = isset($array[2]) ? $array[2] : null;
@@ -61,9 +61,9 @@
                                     </div>
                     <div class="flex flex-wrap items-end gap-2 mb-4">
                         <i class="ti-car text-gray-500"></i>
-                        <span class="text-sm text-gray-500">{{ $xe->dongxe->tendongxe }}</span>
+                        <span class="text-sm text-gray-500">{{ $xe->dongXe->tendongxe }}</span>
                         <span class="text-sm text-gray-500">•</span>
-                        <span class="text-sm text-gray-500">{{ $xe->hangxe->tenhangxe }}</span>
+                        <span class="text-sm text-gray-500">{{ $xe->hangXe->tenhangxe }}</span>
                                     </div>
                     <div class="flex flex-wrap gap-2">
                         <span class="px-2 py-1 rounded-full text-xs font-medium bg-blue-50 text-gray-800">{{ $xe->truyendong }}</span>
@@ -99,7 +99,7 @@
                             </div>
                             <div class="flex flex-col gap-1">
                                 <p class="text-xs text-gray-500">Số ghế</p>
-                                <p class="text-xl font-semibold text-black">{{ substr($xe->dongxe->tendongxe, 0, 1) }} chỗ</p>
+                                <p class="text-xl font-semibold text-black">{{ substr($xe->dongXe->tendongxe, 0, 1) }} chỗ</p>
                                             </div>
                                         </div>
                         <div class="flex items-center gap-4 w-full md:w-[calc(50%-10px)]">

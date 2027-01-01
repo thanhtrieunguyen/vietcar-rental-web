@@ -100,7 +100,7 @@ class XeController extends Controller
 
         if ($request->hasFile('hinhxe')) {
             // decode chuỗi chứa các URL ảnh cũ thành một mảng
-            $oldImageUrls = json_decode($xe->hinhxe->hinhxe, true);
+            $oldImageUrls = json_decode($xe->hinhXe->hinhxe, true);
 
             $hinhXes = [];
 
@@ -154,7 +154,7 @@ class XeController extends Controller
     private function removeImageUrlFromDatabase($url, $id)
     {
         $xe = Xe::findOrFail($id);
-        $hinhXeArr = json_decode($xe->hinhxe->hinhxe, true);
+        $hinhXeArr = json_decode($xe->hinhXe->hinhxe, true);
         if (is_array($hinhXeArr) && in_array($url, $hinhXeArr)) {
             // check url cần xoá có trong array ko? Nếu có, xóa URL này khỏi array
             $key = array_search($url, $hinhXeArr);
@@ -162,14 +162,14 @@ class XeController extends Controller
 
             // update lại DB với mảng mới
             $newHinhXeJsonString = json_encode(array_values($hinhXeArr));
-            $xe->hinhxe->update(['hinhxe' => $newHinhXeJsonString]);
+            $xe->hinhXe->update(['hinhxe' => $newHinhXeJsonString]);
         }
     }
 
     public function destroy($id)
     {
         $xe = Xe::findOrFail($id);
-        $urls = json_decode($xe->hinhxe->hinhxe, true);
+        $urls = json_decode($xe->hinhXe->hinhxe, true);
 
         // Xoá cả hình trong Cloudinary
         foreach ($urls as $url) {
@@ -188,7 +188,7 @@ class XeController extends Controller
 
     public function show($id)
     {
-        $xe = Xe::with('dongXe')->where('idxe', $id)->firstOrFail();
+        $xe = Xe::with('dongXe', 'hangXe', 'hinhXe')->where('idxe', $id)->firstOrFail();
         $comments = Comment::with('user')->where('idxe', $id)->get(); // Lấy các bình luận của xe
         return view('pages.chitietxe', compact('xe', 'comments'));
     }
@@ -225,7 +225,7 @@ class XeController extends Controller
         $dongXes = DongXe::select('iddongxe', 'tendongxe')->get();
         $hangXes = HangXe::select('idhangxe', 'tenhangxe')->get();
         
-        $xes = Xe::query();
+        $xes = Xe::with('dongXe', 'hangXe', 'hinhXe');
 
         if ($dongXeId != "None") {
             $xes->where('iddongxe', $dongXeId);

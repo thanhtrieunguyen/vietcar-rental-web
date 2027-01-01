@@ -13,7 +13,7 @@ class PageController extends Controller
 {
     public function getHome()
     {
-        $xes = Xe::with('dongXe', 'hangXe')->orderBy('gia', 'desc')->take(8)->get();
+        $xes = Xe::with('dongXe', 'hangXe', 'hinhXe')->orderBy('gia', 'desc')->take(8)->get();
         return view('pages.trangchu', compact('xes'));
     }
 
@@ -61,13 +61,15 @@ class PageController extends Controller
         $hangXes = HangXe::select('idhangxe', 'tenhangxe')->limit(100)->get();
         $query = $request->q;
         if ($query) {
-            $xes = Xe::with('dongXe', 'hangXe')
-                ->where('tenxe', 'LIKE', '%' . $query . '%')
-                ->orWhere('bienso', 'LIKE', '%' . $query . '%')
+            $xes = Xe::with('dongXe', 'hangXe', 'hinhXe')
+                ->where(function ($q) use ($query) {
+                    $q->where('tenxe', 'LIKE', '%' . $query . '%')
+                        ->orWhere('bienso', 'LIKE', '%' . $query . '%');
+                })
                 ->latest()
                 ->paginate(24);
         } else {
-            $xes = Xe::with('dongXe', 'hangXe')->latest()->paginate(24);
+            $xes = Xe::with('dongXe', 'hangXe', 'hinhXe')->latest()->paginate(24);
         }
 
         return view('pages.timkiem', compact('xes', 'query', 'dongXes', 'hangXes'));

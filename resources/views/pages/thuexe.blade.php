@@ -46,7 +46,7 @@
             <ul class="flex flex-wrap gap-5 justify-start">
                 @foreach ($xes as $xe)
                     @php
-                        $array = json_decode($xe->hinhxe->hinhxe);
+                        $array = json_decode($xe->hinhXe->hinhxe);
                         $img1 = isset($array[1]) ? $array[1] : null;
                     @endphp
                     <li class="w-full sm:w-[calc(50%-10px)] lg:w-[calc(33.333%-14px)] xl:w-[calc(25%-15px)]">
@@ -79,9 +79,9 @@
                                 </div>
                                 <div class="flex flex-wrap items-end gap-1 text-sm text-gray-500">
                                     <i class="ti-car"></i>
-                                    <span>{{ $xe->dongxe->tendongxe }}</span>
+                                    <span>{{ $xe->dongXe->tendongxe }}</span>
                                     <span>•</span>
-                                    <span>{{ $xe->hangxe->tenhangxe }}</span>
+                                    <span>{{ $xe->hangXe->tenhangxe }}</span>
                                 </div>
                                 <div class="w-full h-px bg-gray-200 my-2"></div>
                                 <div class="flex flex-col items-end">
