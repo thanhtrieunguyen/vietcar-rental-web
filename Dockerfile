@@ -8,7 +8,7 @@ RUN npm run build
 
 FROM php:8.2-apache
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    libfreetype6-dev libjpeg62-turbo-dev libpng-dev libzip-dev libicu-dev unzip \
+    libfreetype6-dev libjpeg62-turbo-dev libpng-dev libzip-dev libicu-dev libsqlite3-dev unzip \
     && docker-php-ext-configure gd --with-freetype --with-jpeg \
     && docker-php-ext-install pdo_mysql pdo_sqlite gd intl zip \
     && a2enmod rewrite \
