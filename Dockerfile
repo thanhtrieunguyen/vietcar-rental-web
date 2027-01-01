@@ -10,7 +10,7 @@ FROM php:8.2-apache
 RUN apt-get update && apt-get install -y --no-install-recommends \
     libfreetype6-dev libjpeg62-turbo-dev libpng-dev libzip-dev libicu-dev unzip \
     && docker-php-ext-configure gd --with-freetype --with-jpeg \
-    && docker-php-ext-install pdo_mysql gd intl zip \
+    && docker-php-ext-install pdo_mysql pdo_sqlite gd intl zip \
     && a2enmod rewrite \
     && sed -ri 's/^Listen 80$/Listen 0.0.0.0:10000/' /etc/apache2/ports.conf \
     && sed -ri 's/<VirtualHost \*:80>/<VirtualHost *:10000>/' /etc/apache2/sites-available/000-default.conf \
@@ -25,5 +25,6 @@ COPY --from=assets /app/public/build ./public/build
 RUN composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader \
     && mkdir -p storage/framework/cache storage/framework/sessions storage/framework/views storage/logs bootstrap/cache \
     && chown -R www-data:www-data storage bootstrap/cache
+RUN chmod +x /var/www/html/render-start.sh
 EXPOSE 10000
-CMD ["apache2-foreground"]
+CMD ["/var/www/html/render-start.sh"]

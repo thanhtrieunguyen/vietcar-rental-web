@@ -1,5 +1,4 @@
 <?php
-
 namespace App\Console\Commands;
 
 use Illuminate\Console\Command;
@@ -10,111 +9,34 @@ class DemoResetDatabase extends Command
 {
     use ConfirmableTrait;
 
-    /**
-     * The name and signature of the console command.
-     *
-     * @var string
-     */
-    protected $signature = 'demo:reset-db
-                            {--file=hkqi@991##.sql : Relative path to SQL snapshot}
-                            {--force : Force execution in production}';
+    protected $signature = 'demo:reset-db {--force : Force execution in production}';
+    protected $description = 'Restore the public demo catalog from its SQLite snapshot';
 
-    /**
-     * The console command description.
-     *
-     * @var string
-     */
-    protected $description = 'Reset demo database by re-importing SQL snapshot';
-
-    /**
-     * Execute the console command.
-     */
     public function handle(): int
     {
-        if (! $this->confirmToProceed()) {
+        if (! $this->confirmToProceed()) return self::FAILURE;
+        if (DB::getDefaultConnection() !== 'sqlite') {
+            $this->error('Demo reset requires SQLite.');
             return self::FAILURE;
         }
-
-        $filePath = base_path($this->option('file'));
-
-        if (! is_file($filePath)) {
-            $this->error("Không tìm thấy file SQL: {$filePath}");
-
+        $source = database_path('demo.sqlite');
+        $target = config('database.connections.sqlite.database');
+        if (! is_file($source) || ! is_string($target) || $target === '' || $target === ':memory:') {
+            $this->error('SQLite snapshot or target path is missing.');
             return self::FAILURE;
         }
-
-        $this->info('Bắt đầu reset database demo...');
-        try {
-            DB::statement('SET FOREIGN_KEY_CHECKS=0');
-            $this->dropAllTables();
-        } catch (\Throwable $exception) {
-            $this->error('Lỗi khi xóa dữ liệu cũ: '.$exception->getMessage());
-
-            return self::FAILURE;
-        } finally {
-            DB::statement('SET FOREIGN_KEY_CHECKS=1');
-        }
-
-        try {
-            $this->importSqlFile($filePath);
-        } catch (\Throwable $exception) {
-            $this->error('Lỗi khi import file SQL: '.$exception->getMessage());
-
+        DB::disconnect('sqlite');
+        if (! is_dir(dirname($target)) && ! mkdir(dirname($target), 0775, true)) {
+            $this->error('Cannot create SQLite data directory.');
             return self::FAILURE;
         }
-
-        $this->info('Reset database thành công.');
-
+        $temporary = $target.'.tmp';
+        if (! copy($source, $temporary) || ! rename($temporary, $target)) {
+            @unlink($temporary);
+            $this->error('Cannot restore SQLite snapshot.');
+            return self::FAILURE;
+        }
+        $this->info('Demo SQLite database restored.');
         return self::SUCCESS;
-    }
-
-    private function dropAllTables(): void
-    {
-        $tables = DB::select('SHOW FULL TABLES WHERE Table_type = "BASE TABLE"');
-
-        foreach ($tables as $table) {
-            $tableName = (string) array_values((array) $table)[0];
-            DB::statement("DROP TABLE IF EXISTS `{$tableName}`");
-        }
-    }
-
-    private function importSqlFile(string $filePath): void
-    {
-        $handle = fopen($filePath, 'r');
-
-        if ($handle === false) {
-            throw new \RuntimeException('Không thể mở file SQL để đọc.');
-        }
-
-        $statement = '';
-
-        while (($line = fgets($handle)) !== false) {
-            $trimmed = trim($line);
-
-            if ($trimmed === '') {
-                continue;
-            }
-
-            if (str_starts_with($trimmed, '--')) {
-                continue;
-            }
-
-            if (str_starts_with($trimmed, '/*') && ! str_starts_with($trimmed, '/*!')) {
-                continue;
-            }
-
-            $statement .= $line;
-
-            if (preg_match('/;\s*$/', $trimmed) === 1) {
-                DB::unprepared($statement);
-                $statement = '';
-            }
-        }
-
-        fclose($handle);
-
-        if (trim($statement) !== '') {
-            DB::unprepared($statement);
-        }
     }
 }
