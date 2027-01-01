@@ -6,6 +6,7 @@ node_modules
 vendor
 public/build
 public/hot
+database/demo.sqlite
 storage/logs/*
 storage/framework/cache/*
 storage/framework/sessions/*
